@@ -80,6 +80,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 @keyframes write{0%{stroke-dashoffset:100}40%,70%{stroke-dashoffset:0}100%{stroke-dashoffset:100}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}
   .logo path{stroke-dashoffset:0}}
+.meta,.item p,h2,.opt span,strong{unicode-bidi:plaintext}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#14122e">
@@ -155,8 +156,8 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 
     <div class="tabs">
       <button id="vPosts" class="on" onclick="view('posts')" data-i18n="posts"></button>
+      <button id="vSubs" onclick="view('subjects')" data-i18n="subjects"></button>
       <button id="vPolls" onclick="view('polls')" data-i18n="polls"></button>
-      <button id="vFiles" onclick="view('files')" data-i18n="files"></button>
       <button id="vUsers" class="hidden" onclick="view('users')" data-i18n="users"></button>
     </div>
 
@@ -170,11 +171,6 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
       <input id="qT" data-ph="pollQ" maxlength="160">
       <input id="qO" data-ph="pollOpts" maxlength="300">
       <button class="pri" onclick="addPoll()" data-i18n="createPoll"></button>
-      <hr>
-      <h2 data-i18n="uploadTitle"></h2>
-      <input id="fI" type="file" accept=".pdf,.png,.jpg,.jpeg,.txt">
-      <p class="meta" data-i18n="fileNote"></p>
-      <button class="pri" onclick="addFile()" data-i18n="upload"></button>
     </div>
 
     <div id="list"></div>
@@ -183,7 +179,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 
 <script>
 const KEY = "glassboard_v1", LANG_KEY = "glassboard_lang";
-const IDLE_MS = 15 * 60 * 1000, MAX_FAILS = 5, LOCK_MS = 15 * 60 * 1000;
+const IDLE_MS = 30 * 24 * 3600 * 1000, MAX_FAILS = 5, LOCK_MS = 15 * 60 * 1000;
 const CODE_TTL = 10 * 60 * 1000, CODE_TRIES = 5, RESEND_WAIT = 60 * 1000;
 const FILE_TYPES = ["application/pdf", "image/png", "image/jpeg", "text/plain"];
 const MAX_FILE = 1024 * 1024;
@@ -205,7 +201,7 @@ const I18N = {
     mailHead: "معاينة الرسالة (وضع تجريبي، الرسالة لا تُرسل فعلياً إلى البريد):",
     mailBody: (e, c) => `إلى: ${e}\nرمز التحقق: ${c}\nصالح لمدة 10 دقائق.`,
     logout: "خروج", langBtn: "English", hello: n => `أهلاً، ${n}`, admin: "ممثل الطلاب", member: "طالب",
-    posts: "الإعلانات", polls: "التصويت", files: "الملفات",
+    posts: "التبليغات العامة", polls: "التصويت", files: "الملفات",
     newPost: "نشر جديد", titleF: "العنوان", bodyF: "نص الإعلان", publish: "نشر الإعلان",
     newPoll: "إنشاء تصويت", pollQ: "سؤال التصويت", pollOpts: "الخيارات مفصولة بفاصلة، مثال: نعم،لا،ربما", createPoll: "إنشاء التصويت",
     uploadTitle: "رفع ملف", fileNote: "PDF أو PNG أو JPG أو TXT، بحد أقصى 1 ميغابايت.", upload: "رفع الملف", download: "تحميل",
@@ -220,7 +216,7 @@ const I18N = {
     errCode: "الرمز غير صحيح", errCodeExp: "انتهت صلاحية الرمز، اطلب رمزاً جديداً",
     errCodeTries: "تجاوزت عدد المحاولات، ابدأ من جديد", errWait: "انتظر دقيقة قبل طلب رمز جديد",
     sentOk: "تم إرسال رمز جديد", errNoCode: "لا توجد عملية تحقق نشطة، ابدأ من جديد",
-    full: "المساحة ممتلئة، احذف بعض الملفات", users: "الأعضاء", makeStudent: "تحويل إلى طالب", makeRep: "تحويل إلى ممثل", roleStudent: "طالب", roleRep: "ممثل الطلاب", repKey: "كود تفعيل الممثل", errRepKey: "كود تفعيل الممثل غير صحيح", mailFail: "تعذّر إرسال رمز التحقق، حاول لاحقاً", loc: "ar", dir: "rtl"
+    full: "المساحة ممتلئة، احذف بعض الملفات", users: "الأعضاء", makeStudent: "تحويل إلى طالب", makeRep: "تحويل إلى ممثل", roleStudent: "طالب", roleRep: "ممثل الطلاب", repKey: "كود تفعيل الممثل", errRepKey: "كود تفعيل الممثل غير صحيح", mailFail: "تعذّر إرسال رمز التحقق، حاول لاحقاً", subjects: "المواد", subjName: "اسم المادة", addSubject: "إضافة مادة", openSub: "فتح", subPosts: "تبليغات المادة", subFiles: "ملفات المادة", emptySubjects: "لا توجد مواد بعد.", emptySubPosts: "لا توجد تبليغات لهذه المادة.", emptySubFiles: "لا توجد ملفات لهذه المادة.", subUpload: "رفع ملف للمادة", subPost: "نشر تبليغ للمادة", errSubName: "اكتب اسم المادة", loc: "ar", dir: "rtl"
   },
   en: {
     appTitle: "Announcements Board", login: "Sign in", register: "New account", signIn: "Sign in", create: "Create account",
@@ -232,7 +228,7 @@ const I18N = {
     mailHead: "Email preview (demo mode, nothing is actually sent):",
     mailBody: (e, c) => `To: ${e}\nVerification code: ${c}\nValid for 10 minutes.`,
     logout: "Log out", langBtn: "العربية", hello: n => `Welcome, ${n}`, admin: "Student representative", member: "Student",
-    posts: "Announcements", polls: "Polls", files: "Files",
+    posts: "General notices", polls: "Polls", files: "Files",
     newPost: "New post", titleF: "Title", bodyF: "Announcement text", publish: "Publish",
     newPoll: "Create poll", pollQ: "Poll question", pollOpts: "Options separated by commas, e.g. yes,no,maybe", createPoll: "Create poll",
     uploadTitle: "Upload file", fileNote: "PDF, PNG, JPG or TXT, up to 1 MB.", upload: "Upload", download: "Download",
@@ -247,12 +243,12 @@ const I18N = {
     errCode: "Incorrect code", errCodeExp: "The code expired. Request a new one",
     errCodeTries: "Too many attempts. Start again", errWait: "Wait one minute before requesting a new code",
     sentOk: "A new code was sent", errNoCode: "No active verification. Start again",
-    full: "Storage is full. Delete some files", users: "Members", makeStudent: "Make student", makeRep: "Make representative", roleStudent: "Student", roleRep: "Student representative", repKey: "Representative access code", errRepKey: "Incorrect representative code", mailFail: "Could not send the code. Try again later", loc: "en", dir: "ltr"
+    full: "Storage is full. Delete some files", users: "Members", makeStudent: "Make student", makeRep: "Make representative", roleStudent: "Student", roleRep: "Student representative", repKey: "Representative access code", errRepKey: "Incorrect representative code", mailFail: "Could not send the code. Try again later", subjects: "Subjects", subjName: "Subject name", addSubject: "Add subject", openSub: "Open", subPosts: "Subject notices", subFiles: "Subject files", emptySubjects: "No subjects yet.", emptySubPosts: "No notices for this subject.", emptySubFiles: "No files for this subject.", subUpload: "Upload file to subject", subPost: "Post notice to subject", errSubName: "Enter the subject name", loc: "en", dir: "ltr"
   }
 };
 
 let db = load();
-let session = JSON.parse(sessionStorage.getItem("gb_session") || "null");
+let session = JSON.parse(localStorage.getItem("gb_session") || "null");
 let current = "posts";
 let lang = localStorage.getItem(LANG_KEY) || "ar";
 let pending = null;          // { type: "reg" | "login", email }
@@ -260,8 +256,8 @@ let cooldownUntil = 0;
 
 const t = (k, ...a) => { const v = I18N[lang][k] ?? I18N.en[k]; return typeof v === "function" ? v(...a) : v; };
 function load() {
-  try { return Object.assign({ users: {}, pending: {}, posts: [], polls: [], files: [] }, JSON.parse(localStorage.getItem(KEY))); }
-  catch { return { users: {}, pending: {}, posts: [], polls: [], files: [] }; }
+  try { return Object.assign({ users: {}, pending: {}, posts: [], polls: [], files: [], subjects: [] }, JSON.parse(localStorage.getItem(KEY))); }
+  catch { return { users: {}, pending: {}, posts: [], polls: [], files: [], subjects: [] }; }
 }
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(db)); return true; }
@@ -407,15 +403,15 @@ async function resend() {
 
 function startSession(email, name, role) {
   session = { u: email, name, role, t: Date.now() };
-  sessionStorage.setItem("gb_session", JSON.stringify(session));
+  localStorage.setItem("gb_session", JSON.stringify(session));
   showApp();
 }
 function logout() {
-  session = null; sessionStorage.removeItem("gb_session");
+  session = null; localStorage.removeItem("gb_session");
   $("#app").classList.add("hidden"); $("#auth").classList.remove("hidden");
   switchTab("login");
 }
-function touch() { if (session) { session.t = Date.now(); sessionStorage.setItem("gb_session", JSON.stringify(session)); } }
+function touch() { if (session) { session.t = Date.now(); localStorage.setItem("gb_session", JSON.stringify(session)); } }
 ["click", "keydown", "touchstart"].forEach(e => document.addEventListener(e, touch, { passive: true }));
 setInterval(() => { if (session && Date.now() - session.t > IDLE_MS) { logout(); msg(t("expired"), false); } }, 15000);
 
@@ -426,60 +422,98 @@ function showApp() {
   applyLang();
   view(current);
 }
-function view(v) {
-  current = v;
-  $("#vPosts").classList.toggle("on", v === "posts");
-  $("#vPolls").classList.toggle("on", v === "polls");
-  $("#vFiles").classList.toggle("on", v === "files");
-  $("#vUsers").classList.toggle("on", v === "users");
-  $("#vUsers").classList.toggle("hidden", session.role !== "admin");
-  render();
+let openSubId = null;
+const TABS = { posts: "vPosts", subjects: "vSubs", polls: "vPolls", users: "vUsers" };
+function fmtDate(ms) { return new Date(ms).toLocaleString(t("loc") === "ar" ? "ar" : "en-US"); }
+function meta(by, ms) {
+  return `<p class="meta">${session.role === "admin" ? `<bdi>${esc(by)}</bdi> · ` : ""}<bdi>${fmtDate(ms)}</bdi></p>`;
 }
-function delBtn(kind, id) { return session.role === "admin" ? `<button class="sm danger" onclick="removeItem('${kind}','${id}')">${t("del")}</button>` : ""; }
-function removeItem(kind, id) {
+function delBtn(kind, id, subId = "") {
+  return session.role === "admin" ? `<button class="sm danger" onclick="removeItem('${kind}','${id}','${subId}')">${t("del")}</button>` : "";
+}
+function removeItem(kind, id, subId) {
   if (!confirm(t("confirmDel"))) return;
-  db[kind] = db[kind].filter(x => String(x.id) !== String(id)); save(); render();
+  if (subId) {
+    const s = getSub(subId); if (!s) return;
+    const key = kind === "spost" ? "posts" : "files";
+    s[key] = s[key].filter(x => String(x.id) !== String(id));
+  } else {
+    db[kind] = db[kind].filter(x => String(x.id) !== String(id));
+  }
+  save(); render();
 }
 function toggleRole(e) { const u = db.users[e]; if (!u) return; u.role = u.role === "admin" ? "member" : "admin"; save(); render(); }
 function deleteUser(e) { if (!confirm(t("confirmDel"))) return; delete db.users[e]; save(); render(); }
-function fmtDate(ms) { return new Date(ms).toLocaleString(t("loc") === "ar" ? "ar" : "en-US"); }
-
+function getSub(id) { return (db.subjects || []).find(s => String(s.id) === String(id)); }
+function view(v) {
+  current = v;
+  if (v !== "subjects") openSubId = null;
+  for (const k in TABS) $("#" + TABS[k]).classList.toggle("on", k === v);
+  $("#vUsers").classList.toggle("hidden", session.role !== "admin");
+  $("#adminBox").classList.toggle("hidden", session.role !== "admin" || (v !== "posts" && v !== "polls"));
+  render();
+}
+function openSubject(id) { openSubId = id; render(); }
+function closeSub() { openSubId = null; render(); }
+function postList(list, kind, subId = "") {
+  return list.slice().reverse().map(p => `<div class="item"><div class="row"><h2>${esc(p.title)}</h2>${delBtn(kind, p.id, subId)}</div>
+    <p style="white-space:pre-wrap">${esc(p.body)}</p>${meta(p.by, p.t)}</div>`).join("");
+}
+function fileList(list, subId) {
+  return list.slice().reverse().map(f => `<div class="item"><div class="row"><div><strong>${esc(f.name)}</strong>${meta(f.by, f.t)}</div>
+    <div class="row"><a href="${f.data}" download="${esc(f.name)}">${t("download")}</a>${delBtn("sfile", f.id, subId)}</div></div></div>`).join("");
+}
+function pollList() {
+  return db.polls.slice().reverse().map(pl => {
+    const total = Object.keys(pl.votes).length, mine = pl.votes[session.u];
+    const counts = pl.opts.map((_, j) => Object.values(pl.votes).filter(v => v === j).length);
+    return `<div class="glass card"><div class="row"><h2>${esc(pl.q)}</h2>${delBtn("polls", pl.id)}</div>
+      ${pl.opts.map((o, i) => {
+        const pct = total ? Math.round(counts[i] / total * 100) : 0;
+        return `<button class="opt ${mine === i ? "mine" : ""}" ${mine !== undefined ? "disabled" : ""} onclick="vote('${pl.id}',${i})">
+          <div class="bar" style="--w:${pct}%"></div><span>${esc(o)}</span><span><bdi>${counts[i]} · ${pct}%</bdi></span></button>`;
+      }).join("")}
+      <p class="meta"><bdi>${total} ${t("votes")}</bdi> · ${mine !== undefined ? t("voted") : t("voteOnce")}</p></div>`;
+  }).join("");
+}
+function renderSubjects() {
+  const adm = session.role === "admin";
+  const rows = (db.subjects || []).map(s => `<div class="item"><div class="row"><div><strong>${esc(s.name)}</strong>
+    <p class="meta"><bdi>${t("subPosts")}: ${s.posts.length} · ${t("subFiles")}: ${s.files.length}</bdi></p></div>
+    <div class="row">${adm ? `<button class="sm danger" onclick="delSubject('${s.id}')">${t("del")}</button>` : ""}
+    <button class="sm" onclick="openSubject('${s.id}')">${t("openSub")}</button></div></div></div>`).join("");
+  const add = adm ? `<div class="glass card"><h2>${t("addSubject")}</h2><input id="sbN" placeholder="${t("subjName")}" maxlength="60">
+    <button class="pri" onclick="addSubject()">${t("addSubject")}</button></div>` : "";
+  return add + `<div class="glass card">${rows || `<p>${t("emptySubjects")}</p>`}</div>`;
+}
+function renderSub() {
+  const s = getSub(openSubId), adm = session.role === "admin";
+  return `<div class="glass card"><div class="row"><button class="sm" onclick="closeSub()">${t("back")}</button>
+    <h2>${esc(s.name)}</h2>${adm ? `<button class="sm danger" onclick="delSubject('${s.id}')">${t("del")}</button>` : ""}</div></div>
+    ${adm ? `<div class="glass card"><h2>${t("subPost")}</h2><input id="stT" placeholder="${t("titleF")}" maxlength="120">
+    <textarea id="stB" placeholder="${t("bodyF")}" maxlength="2000"></textarea>
+    <button class="pri" onclick="addSubPost('${s.id}')">${t("publish")}</button></div>` : ""}
+    <div class="glass card"><h2>${t("subPosts")}</h2>${postList(s.posts, "spost", s.id) || `<p>${t("emptySubPosts")}</p>`}</div>
+    ${adm ? `<div class="glass card"><h2>${t("subUpload")}</h2><input id="sfI" type="file" accept=".pdf,.png,.jpg,.jpeg,.txt">
+    <p class="meta">${t("fileNote")}</p><button class="pri" onclick="addSubFile('${s.id}')">${t("upload")}</button></div>` : ""}
+    <div class="glass card"><h2>${t("subFiles")}</h2>${fileList(s.files, s.id) || `<p>${t("emptySubFiles")}</p>`}</div>`;
+}
 function render() {
   if (!session) return;
   const L = $("#list");
   if (current === "posts") {
-    L.innerHTML = db.posts.length ? `<div class="glass card">${db.posts.slice().reverse().map(p => `
-      <div class="item"><div class="row"><h2>${esc(p.title)}</h2>${delBtn("posts", p.id)}</div>
-      <p style="white-space:pre-wrap">${esc(p.body)}</p>
-      <p class="meta">${esc(p.by)} · ${fmtDate(p.t)}</p></div>`).join("")}</div>`
-      : `<div class="glass card"><p>${t("emptyPosts")}</p></div>`;
+    L.innerHTML = db.posts.length ? `<div class="glass card">${postList(db.posts, "posts")}</div>` : `<div class="glass card"><p>${t("emptyPosts")}</p></div>`;
+  } else if (current === "subjects") {
+    L.innerHTML = openSubId && getSub(openSubId) ? renderSub() : renderSubjects();
   } else if (current === "polls") {
-    L.innerHTML = db.polls.length ? db.polls.slice().reverse().map(pl => {
-      const total = Object.keys(pl.votes).length;
-      const mine = pl.votes[session.u];
-      const counts = pl.opts.map((_, j) => Object.values(pl.votes).filter(v => v === j).length);
-      return `<div class="glass card"><div class="row"><h2>${esc(pl.q)}</h2>${delBtn("polls", pl.id)}</div>
-        ${pl.opts.map((o, i) => {
-          const pct = total ? Math.round(counts[i] / total * 100) : 0;
-          return `<button class="opt ${mine === i ? "mine" : ""}" ${mine !== undefined ? "disabled" : ""} onclick="vote('${pl.id}',${i})">
-            <div class="bar" style="--w:${pct}%"></div><span>${esc(o)}</span><span>${counts[i]} · ${pct}%</span></button>`;
-        }).join("")}
-        <p class="meta">${total} ${t("votes")} · ${mine !== undefined ? t("voted") : t("voteOnce")}</p></div>`;
-    }).join("") : `<div class="glass card"><p>${t("emptyPolls")}</p></div>`;
+    L.innerHTML = db.polls.length ? pollList() : `<div class="glass card"><p>${t("emptyPolls")}</p></div>`;
   } else if (current === "users" && session.role === "admin") {
     L.innerHTML = `<div class="glass card">${Object.entries(db.users).map(([e, u]) => `
       <div class="item"><div class="row"><div><strong>${esc(u.name)}</strong>
-      <p class="meta">${esc(e)} · ${u.role === "admin" ? t("roleRep") : t("roleStudent")}</p></div>
+      <p class="meta"><bdi>${esc(e)}</bdi> · ${u.role === "admin" ? t("roleRep") : t("roleStudent")}</p></div>
       <div class="row">${e === session.u ? "" : `<button class="sm" onclick="toggleRole('${esc(e)}')">${u.role === "admin" ? t("makeStudent") : t("makeRep")}</button><button class="sm danger" onclick="deleteUser('${esc(e)}')">${t("del")}</button>`}</div></div></div>`).join("")}</div>`;
-  } else {
-    L.innerHTML = db.files.length ? `<div class="glass card">${db.files.slice().reverse().map(f => `
-      <div class="item"><div class="row"><div><strong>${esc(f.name)}</strong>
-      <p class="meta">${esc(f.by)} · ${(f.size / 1024).toFixed(0)} KB</p></div>
-      <div class="row"><a href="${f.data}" download="${esc(f.name)}">${t("download")}</a>${delBtn("files", f.id)}</div></div></div>`).join("")}</div>`
-      : `<div class="glass card"><p>${t("emptyFiles")}</p></div>`;
   }
 }
-
 function addPost() {
   const ti = $("#pT").value.trim(), b = $("#pB").value.trim();
   if (!ti || !b) return alert(t("errFillPost"));
@@ -499,15 +533,34 @@ function vote(id, i) {
   pl.votes[session.u] = i;
   if (save()) render();
 }
-function addFile() {
-  const f = $("#fI").files[0];
+function addSubject() {
+  const n = $("#sbN").value.trim();
+  if (!n) return alert(t("errSubName"));
+  db.subjects = db.subjects || [];
+  db.subjects.push({ id: Date.now(), name: n, posts: [], files: [], by: session.name });
+  if (save()) { $("#sbN").value = ""; render(); }
+}
+function delSubject(id) {
+  if (!confirm(t("confirmDel"))) return;
+  db.subjects = db.subjects.filter(s => String(s.id) !== String(id));
+  if (String(openSubId) === String(id)) openSubId = null;
+  save(); render();
+}
+function addSubPost(id) {
+  const s = getSub(id), ti = $("#stT").value.trim(), b = $("#stB").value.trim();
+  if (!ti || !b) return alert(t("errFillPost"));
+  s.posts.push({ id: Date.now(), title: ti, body: b, by: session.name, t: Date.now() });
+  if (save()) render();
+}
+function addSubFile(id) {
+  const s = getSub(id), f = $("#sfI").files[0];
   if (!f) return alert(t("errNoFile"));
   if (!FILE_TYPES.includes(f.type)) return alert(t("errType"));
   if (f.size > MAX_FILE) return alert(t("errSize"));
   const r = new FileReader();
   r.onload = () => {
-    db.files.push({ id: Date.now(), name: f.name, size: f.size, data: r.result, by: session.name, t: Date.now() });
-    if (save()) { $("#fI").value = ""; view("files"); }
+    s.files.push({ id: Date.now(), name: f.name, size: f.size, data: r.result, by: session.name, t: Date.now() });
+    if (save()) render();
   };
   r.readAsDataURL(f);
 }
@@ -515,7 +568,7 @@ function addFile() {
 /* البداية */
 applyLang();
 if (session && Date.now() - session.t <= IDLE_MS) showApp();
-else { session = null; sessionStorage.removeItem("gb_session"); }
+else { session = null; localStorage.removeItem("gb_session"); }
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 </script>
 </body>
