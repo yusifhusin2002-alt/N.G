@@ -81,6 +81,9 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}
   .logo path{stroke-dashoffset:0}}
 </style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#14122e">
+<link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
 <div class="wrap">
@@ -184,6 +187,7 @@ const IDLE_MS = 15 * 60 * 1000, MAX_FAILS = 5, LOCK_MS = 15 * 60 * 1000;
 const CODE_TTL = 10 * 60 * 1000, CODE_TRIES = 5, RESEND_WAIT = 60 * 1000;
 const FILE_TYPES = ["application/pdf", "image/png", "image/jpeg", "text/plain"];
 const MAX_FILE = 1024 * 1024;
+const SKIP_VERIFY = true; // مؤقت: تعطيل التحقق بالبريد (غيّره إلى false بعد ربط الخادم)
 const REP_CODE = "Jo-s00200"; // كود تفعيل حساب الممثل: غيّره قبل النشر
 const MAIL_API = "https://YOUR-SERVER.example.com/send-code"; // عنوان خادم إرسال البريد
 const enc = new TextEncoder();
@@ -327,6 +331,12 @@ async function register() {
   const salt = randomHex(), code = newCode();
   db.pending[email] = { name, salt, role: asRep ? "admin" : "member", hash: await hashWith(p, salt), otp: await hashWith(code, salt), exp: Date.now() + CODE_TTL, tries: 0 };
   if (!save()) return;
+  if (SKIP_VERIFY) {
+    const p2 = db.pending[email]; delete db.pending[email];
+    db.users[email] = { name: p2.name, salt: p2.salt, hash: p2.hash, role: p2.role, fails: 0, lockUntil: 0 };
+    save(); $("#rp").value = ""; switchTab("login"); $("#le").value = email;
+    return msg(t("okReg"), true);
+  }
   $("#rp").value = "";
   pending = { type: "reg", email };
   showCode(t("codeRegInfo", email));
@@ -346,6 +356,7 @@ async function login() {
     return msg(t("errBad"), false);
   }
   x.fails = 0;
+  if (SKIP_VERIFY) { save(); $("#lp").value = ""; return startSession(email, x.name, x.role); }
   const code = newCode();
   x.login = { otp: await hashWith(code, x.salt), exp: Date.now() + CODE_TTL, tries: 0 };
   save();
@@ -505,6 +516,7 @@ function addFile() {
 applyLang();
 if (session && Date.now() - session.t <= IDLE_MS) showApp();
 else { session = null; sessionStorage.removeItem("gb_session"); }
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 </script>
 </body>
 </html>
