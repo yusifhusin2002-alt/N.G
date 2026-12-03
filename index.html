@@ -110,6 +110,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
       <input id="le" type="email" data-ph="email" autocomplete="email" maxlength="120">
       <input id="lp" type="password" data-ph="pass" autocomplete="current-password" maxlength="128">
       <button class="pri block" type="submit" data-i18n="signIn"></button>
+      <button type="button" class="sm block" onclick="startReset()" data-i18n="forgot"></button>
     </form>
 
     <form id="fReg" class="hidden" onsubmit="event.preventDefault();register()">
@@ -124,6 +125,18 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
       <button class="pri block" type="submit" data-i18n="create"></button>
     </form>
 
+    <form id="fReset" class="hidden" onsubmit="event.preventDefault();resetSend()">
+      <input id="xe" type="email" data-ph="email" autocomplete="email" maxlength="120">
+      <button class="pri block" type="submit" data-i18n="sendReset"></button>
+      <button type="button" class="sm" onclick="switchTab('login')" data-i18n="back"></button>
+    </form>
+    <form id="fReset2" class="hidden" onsubmit="event.preventDefault();resetVerify()">
+      <p id="xInfo"></p>
+      <input id="xc" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" data-ph="codePh">
+      <input id="xp" type="password" data-ph="passNew" autocomplete="new-password" maxlength="128">
+      <button class="pri block" type="submit" data-i18n="setPass"></button>
+      <button type="button" class="sm" onclick="switchTab('login')" data-i18n="back"></button>
+    </form>
     <form id="fCode" class="hidden" onsubmit="event.preventDefault();verifyCode()">
       <p id="codeInfo"></p>
       <input id="cd" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" data-ph="codePh">
@@ -216,7 +229,7 @@ const I18N = {
     errCode: "الرمز غير صحيح", errCodeExp: "انتهت صلاحية الرمز، اطلب رمزاً جديداً",
     errCodeTries: "تجاوزت عدد المحاولات، ابدأ من جديد", errWait: "انتظر دقيقة قبل طلب رمز جديد",
     sentOk: "تم إرسال رمز جديد", errNoCode: "لا توجد عملية تحقق نشطة، ابدأ من جديد",
-    full: "المساحة ممتلئة، احذف بعض الملفات", users: "الأعضاء", makeStudent: "تحويل إلى طالب", makeRep: "تحويل إلى ممثل", roleStudent: "طالب", roleRep: "ممثل الطلاب", repKey: "كود تفعيل الممثل", errRepKey: "كود تفعيل الممثل غير صحيح", mailFail: "تعذّر إرسال رمز التحقق، حاول لاحقاً", subjects: "المواد", subjName: "اسم المادة", addSubject: "إضافة مادة", openSub: "فتح", subPosts: "تبليغات المادة", subFiles: "ملفات المادة", emptySubjects: "لا توجد مواد بعد.", emptySubPosts: "لا توجد تبليغات لهذه المادة.", emptySubFiles: "لا توجد ملفات لهذه المادة.", subUpload: "رفع ملف للمادة", subPost: "نشر تبليغ للمادة", errSubName: "اكتب اسم المادة", loc: "ar", dir: "rtl"
+    full: "المساحة ممتلئة، احذف بعض الملفات", users: "الأعضاء", makeStudent: "تحويل إلى طالب", makeRep: "تحويل إلى ممثل", roleStudent: "طالب", roleRep: "ممثل الطلاب", repKey: "كود تفعيل الممثل", errRepKey: "كود تفعيل الممثل غير صحيح", mailFail: "تعذّر إرسال رمز التحقق، حاول لاحقاً", subjects: "المواد", subjName: "اسم المادة", addSubject: "إضافة مادة", openSub: "فتح", subPosts: "تبليغات المادة", subFiles: "ملفات المادة", emptySubjects: "لا توجد مواد بعد.", emptySubPosts: "لا توجد تبليغات لهذه المادة.", emptySubFiles: "لا توجد ملفات لهذه المادة.", subUpload: "رفع ملف للمادة", subPost: "نشر تبليغ للمادة", errSubName: "اكتب اسم المادة", forgot: "نسيت كلمة المرور؟", sendReset: "إرسال رمز الاستعادة", setPass: "تغيير كلمة المرور", resetInfo: e => `أرسلنا رمز استعادة إلى ${e}. أدخله مع كلمة المرور الجديدة.`, passChanged: "تم تغيير كلمة المرور، سجّل دخولك", loc: "ar", dir: "rtl"
   },
   en: {
     appTitle: "Announcements Board", login: "Sign in", register: "New account", signIn: "Sign in", create: "Create account",
@@ -243,7 +256,7 @@ const I18N = {
     errCode: "Incorrect code", errCodeExp: "The code expired. Request a new one",
     errCodeTries: "Too many attempts. Start again", errWait: "Wait one minute before requesting a new code",
     sentOk: "A new code was sent", errNoCode: "No active verification. Start again",
-    full: "Storage is full. Delete some files", users: "Members", makeStudent: "Make student", makeRep: "Make representative", roleStudent: "Student", roleRep: "Student representative", repKey: "Representative access code", errRepKey: "Incorrect representative code", mailFail: "Could not send the code. Try again later", subjects: "Subjects", subjName: "Subject name", addSubject: "Add subject", openSub: "Open", subPosts: "Subject notices", subFiles: "Subject files", emptySubjects: "No subjects yet.", emptySubPosts: "No notices for this subject.", emptySubFiles: "No files for this subject.", subUpload: "Upload file to subject", subPost: "Post notice to subject", errSubName: "Enter the subject name", loc: "en", dir: "ltr"
+    full: "Storage is full. Delete some files", users: "Members", makeStudent: "Make student", makeRep: "Make representative", roleStudent: "Student", roleRep: "Student representative", repKey: "Representative access code", errRepKey: "Incorrect representative code", mailFail: "Could not send the code. Try again later", subjects: "Subjects", subjName: "Subject name", addSubject: "Add subject", openSub: "Open", subPosts: "Subject notices", subFiles: "Subject files", emptySubjects: "No subjects yet.", emptySubPosts: "No notices for this subject.", emptySubFiles: "No files for this subject.", subUpload: "Upload file to subject", subPost: "Post notice to subject", errSubName: "Enter the subject name", forgot: "Forgot password?", sendReset: "Send reset code", setPass: "Set new password", resetInfo: e => `We sent a reset code to ${e}. Enter it with your new password.`, passChanged: "Password changed. Please sign in.", loc: "en", dir: "ltr"
   }
 };
 
@@ -301,8 +314,8 @@ function toggleLang() {
 
 /* إظهار الشاشات */
 function show(form) {
-  ["fLogin", "fReg", "fCode"].forEach(id => $("#" + id).classList.toggle("hidden", id !== form));
-  $("#tabs").classList.toggle("hidden", form === "fCode");
+  ["fLogin", "fReg", "fCode", "fReset", "fReset2"].forEach(id => $("#" + id).classList.toggle("hidden", id !== form));
+  $("#tabs").classList.toggle("hidden", form === "fCode" || form.startsWith("fReset"));
 }
 function switchTab(tab) {
   pending = null;
@@ -366,6 +379,7 @@ function chOf() {
   if (!pending) return {};
   if (pending.type === "reg") { const rec = db.pending[pending.email]; return { rec, ch: rec }; }
   const rec = db.users[pending.email];
+  if (pending.type === "reset") return { rec, ch: rec && rec.reset };
   return { rec, ch: rec && rec.login };
 }
 
@@ -401,6 +415,40 @@ async function resend() {
   msg(t("sentOk"), true);
 }
 
+function startReset() { switchTab("login"); show("fReset"); msg("", true); }
+async function resetSend() {
+  const email = normEmail($("#xe").value);
+  if (!emailOk(email)) return msg(t("errEmail"), false);
+  const x = db.users[email];
+  if (!x) return msg(t("errBad"), false);
+  const code = newCode();
+  x.reset = { otp: await hashWith(code, x.salt), exp: Date.now() + CODE_TTL, tries: 0 };
+  save();
+  pending = { type: "reset", email };
+  show("fReset2");
+  $("#xInfo").textContent = t("resetInfo", email);
+  msg("", true);
+  sendCode(email, code);
+}
+async function resetVerify() {
+  const { rec, ch } = chOf();
+  if (!rec || !ch) return msg(t("errNoCode"), false);
+  if (Date.now() > ch.exp) return msg(t("errCodeExp"), false);
+  if (ch.tries >= CODE_TRIES) return msg(t("errCodeTries"), false);
+  const np = $("#xp").value;
+  if (np.length < 8 || !/[A-Za-z]/.test(np) || !/\d/.test(np)) return msg(t("errPass"), false);
+  if (await hashWith($("#xc").value.trim(), rec.salt) !== ch.otp) {
+    ch.tries++; save();
+    return msg(ch.tries >= CODE_TRIES ? t("errCodeTries") : t("errCode"), false);
+  }
+  const email = pending.email, salt = randomHex();
+  rec.salt = salt; rec.hash = await hashWith(np, salt);
+  rec.fails = 0; rec.lockUntil = 0;
+  delete rec.reset; delete rec.login;
+  save(); pending = null;
+  switchTab("login"); $("#le").value = email;
+  msg(t("passChanged"), true);
+}
 function startSession(email, name, role) {
   session = { u: email, name, role, t: Date.now() };
   localStorage.setItem("gb_session", JSON.stringify(session));
