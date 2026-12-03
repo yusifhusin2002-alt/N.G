@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#f4f6ff;--mute:rgba(244,246,255,.7);--line:rgba(255,255,255,.32);--acc:#8fd3ff;--ok:#9ff0c2;--bad:#ffb3c6}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;color:var(--ink);min-height:100vh;
+  padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));
+  background:#14122e;background-image:
+  radial-gradient(40vw 40vw at 12% 18%,#5b4bff 0%,transparent 70%),
+  radial-gradient(38vw 38vw at 88% 22%,#00b8e6 0%,transparent 70%),
+  radial-gradient(45vw 45vw at 60% 95%,#ff5fa2 0%,transparent 70%);
+  background-attachment:fixed}
+.glass{background:linear-gradient(145deg,rgba(255,255,255,.26),rgba(255,255,255,.05));
+  border:1px solid var(--line);border-radius:28px;
+  backdrop-filter:blur(24px) saturate(170%);-webkit-backdrop-filter:blur(24px) saturate(170%);
+  box-shadow:0 10px 40px rgba(5,3,30,.35),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.08)}
+.wrap{max-width:720px;margin:0 auto}
+h1{font-size:1.5rem;margin:0;font-weight:700}
+h2{font-size:1.15rem;margin:0 0 12px;font-weight:700}
+p{margin:.3rem 0;line-height:1.8;color:var(--mute)}
+.card{padding:22px;margin-bottom:16px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.head{display:flex;gap:14px;align-items:center}
+.head>div{flex:1}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:rgba(255,255,255,.12);
+  border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:6px 0;outline:none;backdrop-filter:blur(8px)}
+input::placeholder,textarea::placeholder{color:rgba(244,246,255,.5)}
+input:focus,textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(143,211,255,.25)}
+input.code{font-size:1.6rem;letter-spacing:.5em;text-align:center;direction:ltr}
+textarea{min-height:90px;resize:vertical}
+input[type=file]{padding:10px}
+select{width:100%;font:inherit;color:var(--ink);background:rgba(255,255,255,.12);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:6px 0}
+select option{color:#14122e}
+button{font:inherit;color:var(--ink);cursor:pointer;border:1px solid var(--line);border-radius:999px;
+  padding:10px 18px;background:linear-gradient(145deg,rgba(255,255,255,.3),rgba(255,255,255,.08));
+  backdrop-filter:blur(10px);transition:transform .15s ease}
+button:hover:not(:disabled){transform:translateY(-1px)}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+button:disabled{cursor:default;opacity:.55}
+button.pri{background:linear-gradient(145deg,#8fd3ff,#6a7bff);color:#0b0a24;border-color:transparent;font-weight:700}
+button.sm{padding:6px 12px;font-size:.85rem}
+button.danger{color:var(--bad)}
+.block{width:100%;margin-top:8px}
+.tabs{display:flex;gap:6px;padding:6px;border-radius:999px;margin-bottom:16px;background:rgba(255,255,255,.1);border:1px solid var(--line)}
+.tabs button{flex:1;border:0;background:transparent;backdrop-filter:none}
+.tabs button.on{background:rgba(255,255,255,.22)}
+.msg{min-height:1.4em;margin:8px 2px;font-size:.92rem}
+.ok{color:var(--ok)} .err{color:var(--bad)}
+.hidden{display:none!important}
+.meta{font-size:.82rem;color:var(--mute)}
+.mail{margin-top:14px;padding:16px}
+.mail pre{margin:6px 0 0;white-space:pre-wrap;font:inherit;color:var(--ink);line-height:1.9}
+.opt{display:flex;justify-content:space-between;gap:10px;width:100%;padding:12px 14px;margin:8px 0;border-radius:16px;
+  border:1px solid var(--line);background:rgba(255,255,255,.08);position:relative;overflow:hidden;text-align:inherit}
+.opt .bar{position:absolute;inset:0 auto 0 0;background:rgba(143,211,255,.25);width:var(--w,0%);transition:width .5s ease}
+.opt span{position:relative;z-index:1}
+.opt.mine{border-color:var(--acc)}
+.item{padding:14px 0;border-top:1px solid var(--line)}
+.item:first-of-type{border-top:0}
+a{color:var(--acc)}
+hr{border:0;border-top:1px solid var(--line);margin:16px 0}
+
+/* الشعار: كود يُكتب */
+.logo{flex:none;width:58px;height:58px;border-radius:18px;display:grid;place-items:center;
+  background:linear-gradient(145deg,rgba(255,255,255,.35),rgba(255,255,255,.06));border:1px solid var(--line);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.logo svg{width:36px;height:36px;overflow:visible}
+.logo path{fill:none;stroke:var(--acc);stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:100;stroke-dashoffset:100;animation:write 3.2s ease-in-out infinite}
+.logo .r{animation-delay:.9s}
+.logo .s{stroke:#fff;animation:write 3.2s ease-in-out infinite 1.8s}
+@keyframes write{0%{stroke-dashoffset:100}40%,70%{stroke-dashoffset:0}100%{stroke-dashoffset:100}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}
+  .logo path{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- شاشة الدخول والتحقق -->
+  <section id="auth" class="glass card" style="margin-top:6vh">
+    <div class="row" style="margin-bottom:14px">
+      <div class="head">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 40 40"><path class="l" pathLength="100" d="M13 9 L4 20 L13 31"/><path class="r" pathLength="100" d="M27 9 L36 20 L27 31"/><path class="s" pathLength="100" d="M23 7 L17 33"/></svg>
+        </div>
+        <div><h1 data-i18n="appTitle"></h1></div>
+      </div>
+      <button class="sm" onclick="toggleLang()" data-i18n="langBtn"></button>
+    </div>
+
+    <div id="tabs" class="tabs">
+      <button id="tLogin" class="on" onclick="switchTab('login')" data-i18n="login"></button>
+      <button id="tReg" onclick="switchTab('reg')" data-i18n="register"></button>
+    </div>
+
+    <form id="fLogin" onsubmit="event.preventDefault();login()">
+      <input id="le" type="email" data-ph="email" autocomplete="email" maxlength="120">
+      <input id="lp" type="password" data-ph="pass" autocomplete="current-password" maxlength="128">
+      <button class="pri block" type="submit" data-i18n="signIn"></button>
+    </form>
+
+    <form id="fReg" class="hidden" onsubmit="event.preventDefault();register()">
+      <input id="rn" data-ph="name" autocomplete="name" maxlength="40">
+      <input id="re" type="email" data-ph="email" autocomplete="email" maxlength="120">
+      <input id="rp" type="password" data-ph="passNew" autocomplete="new-password" maxlength="128">
+      <select id="rr" onchange="$('#rk').classList.toggle('hidden', this.value !== 'rep')">
+        <option value="student" data-i18n="roleStudent"></option>
+        <option value="rep" data-i18n="roleRep"></option>
+      </select>
+      <input id="rk" type="password" class="hidden" data-ph="repKey" maxlength="64">
+      <button class="pri block" type="submit" data-i18n="create"></button>
+    </form>
+
+    <form id="fCode" class="hidden" onsubmit="event.preventDefault();verifyCode()">
+      <p id="codeInfo"></p>
+      <input id="cd" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" data-ph="codePh">
+      <button class="pri block" type="submit" data-i18n="verify"></button>
+      <div class="row" style="margin-top:8px">
+        <button type="button" class="sm" id="resend" onclick="resend()" data-i18n="resend"></button>
+        <button type="button" class="sm" onclick="cancelCode()" data-i18n="back"></button>
+      </div>
+    </form>
+
+    <div id="msg" class="msg"></div>
+  </section>
+
+  <!-- التطبيق -->
+  <section id="app" class="hidden">
+    <div class="glass card">
+      <div class="row">
+        <div class="head">
+          <div class="logo" aria-hidden="true">
+            <svg viewBox="0 0 40 40"><path class="l" pathLength="100" d="M13 9 L4 20 L13 31"/><path class="r" pathLength="100" d="M27 9 L36 20 L27 31"/><path class="s" pathLength="100" d="M23 7 L17 33"/></svg>
+          </div>
+          <div><h1 id="who"></h1><p class="meta" id="roleTxt"></p></div>
+        </div>
+        <div class="row" style="justify-content:flex-end">
+          <button class="sm" onclick="toggleLang()" data-i18n="langBtn"></button>
+          <button class="sm" onclick="logout()" data-i18n="logout"></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button id="vPosts" class="on" onclick="view('posts')" data-i18n="posts"></button>
+      <button id="vPolls" onclick="view('polls')" data-i18n="polls"></button>
+      <button id="vFiles" onclick="view('files')" data-i18n="files"></button>
+      <button id="vUsers" class="hidden" onclick="view('users')" data-i18n="users"></button>
+    </div>
+
+    <div id="adminBox" class="glass card hidden">
+      <h2 data-i18n="newPost"></h2>
+      <input id="pT" data-ph="titleF" maxlength="120">
+      <textarea id="pB" data-ph="bodyF" maxlength="2000"></textarea>
+      <button class="pri" onclick="addPost()" data-i18n="publish"></button>
+      <hr>
+      <h2 data-i18n="newPoll"></h2>
+      <input id="qT" data-ph="pollQ" maxlength="160">
+      <input id="qO" data-ph="pollOpts" maxlength="300">
+      <button class="pri" onclick="addPoll()" data-i18n="createPoll"></button>
+      <hr>
+      <h2 data-i18n="uploadTitle"></h2>
+      <input id="fI" type="file" accept=".pdf,.png,.jpg,.jpeg,.txt">
+      <p class="meta" data-i18n="fileNote"></p>
+      <button class="pri" onclick="addFile()" data-i18n="upload"></button>
+    </div>
+
+    <div id="list"></div>
+  </section>
+</div>
+
+<script>
+const KEY = "glassboard_v1", LANG_KEY = "glassboard_lang";
+const IDLE_MS = 15 * 60 * 1000, MAX_FAILS = 5, LOCK_MS = 15 * 60 * 1000;
+const CODE_TTL = 10 * 60 * 1000, CODE_TRIES = 5, RESEND_WAIT = 60 * 1000;
+const FILE_TYPES = ["application/pdf", "image/png", "image/jpeg", "text/plain"];
+const MAX_FILE = 1024 * 1024;
+const REP_CODE = "Jo-s00200"; // كود تفعيل حساب الممثل: غيّره قبل النشر
+const MAIL_API = "https://YOUR-SERVER.example.com/send-code"; // عنوان خادم إرسال البريد
+const enc = new TextEncoder();
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const I18N = {
+  ar: {
+    appTitle: "لوحة الإعلانات", login: "تسجيل الدخول", register: "حساب جديد", signIn: "دخول", create: "إنشاء الحساب",
+    name: "الاسم الكامل", email: "البريد الإلكتروني", pass: "كلمة المرور", passNew: "كلمة المرور (8 أحرف، حرف ورقم)",
+    firstAdmin: "أول حساب يُنشأ يصبح مديراً تلقائياً. كل بريد إلكتروني يُستخدم لحساب واحد فقط.",
+    codePh: "000000", verify: "تحقق", resend: "إعادة إرسال الرمز", back: "رجوع",
+    codeRegInfo: e => `أرسلنا رمز تحقق من 6 أرقام إلى ${e}. أدخله لإكمال إنشاء الحساب.`,
+    codeLoginInfo: e => `أرسلنا رمز تحقق إلى ${e}. أدخله لإكمال تسجيل الدخول.`,
+    mailHead: "معاينة الرسالة (وضع تجريبي، الرسالة لا تُرسل فعلياً إلى البريد):",
+    mailBody: (e, c) => `إلى: ${e}\nرمز التحقق: ${c}\nصالح لمدة 10 دقائق.`,
+    logout: "خروج", langBtn: "English", hello: n => `أهلاً، ${n}`, admin: "ممثل الطلاب", member: "طالب",
+    posts: "الإعلانات", polls: "التصويت", files: "الملفات",
+    newPost: "نشر جديد", titleF: "العنوان", bodyF: "نص الإعلان", publish: "نشر الإعلان",
+    newPoll: "إنشاء تصويت", pollQ: "سؤال التصويت", pollOpts: "الخيارات مفصولة بفاصلة، مثال: نعم،لا،ربما", createPoll: "إنشاء التصويت",
+    uploadTitle: "رفع ملف", fileNote: "PDF أو PNG أو JPG أو TXT، بحد أقصى 1 ميغابايت.", upload: "رفع الملف", download: "تحميل",
+    del: "حذف", confirmDel: "هل تريد الحذف؟", emptyPosts: "لا توجد إعلانات بعد.", emptyPolls: "لا توجد تصويتات حالياً.", emptyFiles: "لا توجد ملفات بعد.",
+    votes: "صوت", voted: "صوتك مسجّل ولا يمكن تغييره", voteOnce: "صوّت مرة واحدة فقط",
+    errFillPost: "اكتب العنوان والنص", errPoll: "اكتب السؤال وخيارين على الأقل", errNoFile: "اختر ملفاً",
+    errType: "نوع الملف غير مسموح", errSize: "الحد الأقصى 1 ميغابايت",
+    errName: "الاسم بين حرفين و40 حرفاً", errEmail: "أدخل بريداً إلكترونياً صحيحاً",
+    errPass: "كلمة المرور 8 أحرف على الأقل وفيها حرف ورقم", errTaken: "هذا البريد مسجّل بالفعل، سجّل الدخول بدلاً من ذلك",
+    okReg: "تم إنشاء الحساب، سجّل دخولك الآن", errBad: "البريد أو كلمة المرور غير صحيحة",
+    errLocked: m => `الحساب مقفل مؤقتاً، حاول بعد ${m} دقيقة`, expired: "انتهت الجلسة بسبب عدم النشاط",
+    errCode: "الرمز غير صحيح", errCodeExp: "انتهت صلاحية الرمز، اطلب رمزاً جديداً",
+    errCodeTries: "تجاوزت عدد المحاولات، ابدأ من جديد", errWait: "انتظر دقيقة قبل طلب رمز جديد",
+    sentOk: "تم إرسال رمز جديد", errNoCode: "لا توجد عملية تحقق نشطة، ابدأ من جديد",
+    full: "المساحة ممتلئة، احذف بعض الملفات", users: "الأعضاء", makeStudent: "تحويل إلى طالب", makeRep: "تحويل إلى ممثل", roleStudent: "طالب", roleRep: "ممثل الطلاب", repKey: "كود تفعيل الممثل", errRepKey: "كود تفعيل الممثل غير صحيح", mailFail: "تعذّر إرسال رمز التحقق، حاول لاحقاً", loc: "ar", dir: "rtl"
+  },
+  en: {
+    appTitle: "Announcements Board", login: "Sign in", register: "New account", signIn: "Sign in", create: "Create account",
+    name: "Full name", email: "Email", pass: "Password", passNew: "Password (8+ chars, letter and number)",
+    firstAdmin: "The first account becomes admin automatically. Each email can be used for one account only.",
+    codePh: "000000", verify: "Verify", resend: "Resend code", back: "Back",
+    codeRegInfo: e => `We sent a 6-digit code to ${e}. Enter it to finish creating your account.`,
+    codeLoginInfo: e => `We sent a verification code to ${e}. Enter it to finish signing in.`,
+    mailHead: "Email preview (demo mode, nothing is actually sent):",
+    mailBody: (e, c) => `To: ${e}\nVerification code: ${c}\nValid for 10 minutes.`,
+    logout: "Log out", langBtn: "العربية", hello: n => `Welcome, ${n}`, admin: "Student representative", member: "Student",
+    posts: "Announcements", polls: "Polls", files: "Files",
+    newPost: "New post", titleF: "Title", bodyF: "Announcement text", publish: "Publish",
+    newPoll: "Create poll", pollQ: "Poll question", pollOpts: "Options separated by commas, e.g. yes,no,maybe", createPoll: "Create poll",
+    uploadTitle: "Upload file", fileNote: "PDF, PNG, JPG or TXT, up to 1 MB.", upload: "Upload", download: "Download",
+    del: "Delete", confirmDel: "Delete this item?", emptyPosts: "No announcements yet.", emptyPolls: "No polls right now.", emptyFiles: "No files yet.",
+    votes: "votes", voted: "Your vote is recorded and cannot be changed", voteOnce: "One vote per person",
+    errFillPost: "Enter a title and text", errPoll: "Enter a question and at least two options", errNoFile: "Choose a file",
+    errType: "This file type is not allowed", errSize: "Maximum size is 1 MB",
+    errName: "Name must be 2 to 40 characters", errEmail: "Enter a valid email address",
+    errPass: "Password: at least 8 characters including a letter and a number", errTaken: "This email already has an account. Sign in instead",
+    okReg: "Account created. Please sign in.", errBad: "Incorrect email or password",
+    errLocked: m => `Account temporarily locked. Try again in ${m} minutes`, expired: "Session ended due to inactivity",
+    errCode: "Incorrect code", errCodeExp: "The code expired. Request a new one",
+    errCodeTries: "Too many attempts. Start again", errWait: "Wait one minute before requesting a new code",
+    sentOk: "A new code was sent", errNoCode: "No active verification. Start again",
+    full: "Storage is full. Delete some files", users: "Members", makeStudent: "Make student", makeRep: "Make representative", roleStudent: "Student", roleRep: "Student representative", repKey: "Representative access code", errRepKey: "Incorrect representative code", mailFail: "Could not send the code. Try again later", loc: "en", dir: "ltr"
+  }
+};
+
+let db = load();
+let session = JSON.parse(sessionStorage.getItem("gb_session") || "null");
+let current = "posts";
+let lang = localStorage.getItem(LANG_KEY) || "ar";
+let pending = null;          // { type: "reg" | "login", email }
+let cooldownUntil = 0;
+
+const t = (k, ...a) => { const v = I18N[lang][k] ?? I18N.en[k]; return typeof v === "function" ? v(...a) : v; };
+function load() {
+  try { return Object.assign({ users: {}, pending: {}, posts: [], polls: [], files: [] }, JSON.parse(localStorage.getItem(KEY))); }
+  catch { return { users: {}, pending: {}, posts: [], polls: [], files: [] }; }
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(db)); return true; }
+  catch { msg(t("full"), false); return false; }
+}
+function msg(text, ok) { const m = $("#msg"); m.textContent = text; m.className = "msg " + (ok ? "ok" : "err"); }
+function hex(buf) { return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join(""); }
+function randomHex(n = 16) { return hex(crypto.getRandomValues(new Uint8Array(n))); }
+async function hashWith(s, salt) {
+  const key = await crypto.subtle.importKey("raw", enc.encode(s), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt: enc.encode(salt), iterations: 210000, hash: "SHA-256" }, key, 256);
+  return hex(bits);
+}
+const normEmail = s => s.trim().toLowerCase();
+const emailOk = e => e.length <= 120 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
+const newCode = () => String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0");
+
+/* إرسال البريد: في هذا الوضع التجريبي تُعرض الرسالة داخل الصفحة.
+   للإرسال الحقيقي استبدل محتوى هذه الدالة بطلب إلى خادمك الذي يرسل عبر خدمة بريد (مثل Resend أو SendGrid). */
+function sendCode(email, code) {
+  cooldownUntil = Date.now() + RESEND_WAIT;
+  fetch(MAIL_API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ to: email, code }) })
+    .then(r => { if (!r.ok) throw new Error("mail"); })
+    .catch(() => msg(t("mailFail"), false));
+}
+
+/* اللغة */
+function applyLang() {
+  document.documentElement.lang = t("loc");
+  document.documentElement.dir = t("dir");
+  document.title = t("appTitle");
+  document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = t(el.dataset.i18n));
+  document.querySelectorAll("[data-ph]").forEach(el => el.placeholder = t(el.dataset.ph));
+  if (session) { $("#who").textContent = t("hello", session.name); $("#roleTxt").textContent = session.role === "admin" ? t("admin") : t("member"); }
+}
+function toggleLang() {
+  lang = lang === "ar" ? "en" : "ar";
+  localStorage.setItem(LANG_KEY, lang);
+  applyLang(); render();
+}
+
+/* إظهار الشاشات */
+function show(form) {
+  ["fLogin", "fReg", "fCode"].forEach(id => $("#" + id).classList.toggle("hidden", id !== form));
+  $("#tabs").classList.toggle("hidden", form === "fCode");
+}
+function switchTab(tab) {
+  pending = null;
+  show(tab === "reg" ? "fReg" : "fLogin");
+  $("#tLogin").classList.toggle("on", tab !== "reg"); $("#tReg").classList.toggle("on", tab === "reg");
+  msg("", true);
+}
+function showCode(info) {
+  show("fCode"); $("#codeInfo").textContent = info; $("#cd").value = ""; msg("", true);
+}
+function cancelCode() { switchTab("login"); }
+
+/* التسجيل */
+async function register() {
+  const name = $("#rn").value.trim(), email = normEmail($("#re").value), p = $("#rp").value;
+  if (name.length < 2 || name.length > 40) return msg(t("errName"), false);
+  if (!emailOk(email)) return msg(t("errEmail"), false);
+  if (p.length < 8 || !/[A-Za-z]/.test(p) || !/\d/.test(p)) return msg(t("errPass"), false);
+  if (db.users[email]) return msg(t("errTaken"), false);
+  const asRep = $("#rr").value === "rep";
+  if (asRep && $("#rk").value !== REP_CODE) return msg(t("errRepKey"), false);
+  const salt = randomHex(), code = newCode();
+  db.pending[email] = { name, salt, role: asRep ? "admin" : "member", hash: await hashWith(p, salt), otp: await hashWith(code, salt), exp: Date.now() + CODE_TTL, tries: 0 };
+  if (!save()) return;
+  $("#rp").value = "";
+  pending = { type: "reg", email };
+  showCode(t("codeRegInfo", email));
+  sendCode(email, code);
+}
+
+/* تسجيل الدخول: البريد وكلمة المرور ثم رمز تحقق */
+async function login() {
+  const email = normEmail($("#le").value), p = $("#lp").value;
+  const x = db.users[email];
+  if (!x) { await hashWith(p, "dummysalt00000000"); return msg(t("errBad"), false); }
+  if (x.lockUntil > Date.now()) return msg(t("errLocked", Math.ceil((x.lockUntil - Date.now()) / 60000)), false);
+  if (await hashWith(p, x.salt) !== x.hash) {
+    x.fails++;
+    if (x.fails >= MAX_FAILS) { x.fails = 0; x.lockUntil = Date.now() + LOCK_MS; }
+    save();
+    return msg(t("errBad"), false);
+  }
+  x.fails = 0;
+  const code = newCode();
+  x.login = { otp: await hashWith(code, x.salt), exp: Date.now() + CODE_TTL, tries: 0 };
+  save();
+  $("#lp").value = "";
+  pending = { type: "login", email };
+  showCode(t("codeLoginInfo", email));
+  sendCode(email, code);
+}
+
+function chOf() {
+  if (!pending) return {};
+  if (pending.type === "reg") { const rec = db.pending[pending.email]; return { rec, ch: rec }; }
+  const rec = db.users[pending.email];
+  return { rec, ch: rec && rec.login };
+}
+
+async function verifyCode() {
+  const { rec, ch } = chOf();
+  if (!rec || !ch) return msg(t("errNoCode"), false);
+  if (Date.now() > ch.exp) return msg(t("errCodeExp"), false);
+  if (ch.tries >= CODE_TRIES) return msg(t("errCodeTries"), false);
+  if (await hashWith($("#cd").value.trim(), rec.salt) !== ch.otp) {
+    ch.tries++; save();
+    return msg(ch.tries >= CODE_TRIES ? t("errCodeTries") : t("errCode"), false);
+  }
+  if (pending.type === "reg") {
+    const role = rec.role || "member";
+    db.users[pending.email] = { name: rec.name, salt: rec.salt, hash: rec.hash, role, fails: 0, lockUntil: 0 };
+    delete db.pending[pending.email];
+    save(); pending = null; $("#le").value = ""; switchTab("login");
+    return msg(t("okReg"), true);
+  }
+  delete rec.login; save();
+  const email = pending.email; pending = null;
+  startSession(email, rec.name, rec.role);
+}
+
+async function resend() {
+  const { rec, ch } = chOf();
+  if (!rec || !ch) return msg(t("errNoCode"), false);
+  if (Date.now() < cooldownUntil) return msg(t("errWait"), false);
+  const code = newCode();
+  ch.otp = await hashWith(code, rec.salt); ch.exp = Date.now() + CODE_TTL; ch.tries = 0;
+  save();
+  sendCode(pending.email, code);
+  msg(t("sentOk"), true);
+}
+
+function startSession(email, name, role) {
+  session = { u: email, name, role, t: Date.now() };
+  sessionStorage.setItem("gb_session", JSON.stringify(session));
+  showApp();
+}
+function logout() {
+  session = null; sessionStorage.removeItem("gb_session");
+  $("#app").classList.add("hidden"); $("#auth").classList.remove("hidden");
+  switchTab("login");
+}
+function touch() { if (session) { session.t = Date.now(); sessionStorage.setItem("gb_session", JSON.stringify(session)); } }
+["click", "keydown", "touchstart"].forEach(e => document.addEventListener(e, touch, { passive: true }));
+setInterval(() => { if (session && Date.now() - session.t > IDLE_MS) { logout(); msg(t("expired"), false); } }, 15000);
+
+/* التطبيق */
+function showApp() {
+  $("#auth").classList.add("hidden"); $("#app").classList.remove("hidden");
+  $("#adminBox").classList.toggle("hidden", session.role !== "admin");
+  applyLang();
+  view(current);
+}
+function view(v) {
+  current = v;
+  $("#vPosts").classList.toggle("on", v === "posts");
+  $("#vPolls").classList.toggle("on", v === "polls");
+  $("#vFiles").classList.toggle("on", v === "files");
+  $("#vUsers").classList.toggle("on", v === "users");
+  $("#vUsers").classList.toggle("hidden", session.role !== "admin");
+  render();
+}
+function delBtn(kind, id) { return session.role === "admin" ? `<button class="sm danger" onclick="removeItem('${kind}','${id}')">${t("del")}</button>` : ""; }
+function removeItem(kind, id) {
+  if (!confirm(t("confirmDel"))) return;
+  db[kind] = db[kind].filter(x => String(x.id) !== String(id)); save(); render();
+}
+function toggleRole(e) { const u = db.users[e]; if (!u) return; u.role = u.role === "admin" ? "member" : "admin"; save(); render(); }
+function deleteUser(e) { if (!confirm(t("confirmDel"))) return; delete db.users[e]; save(); render(); }
+function fmtDate(ms) { return new Date(ms).toLocaleString(t("loc") === "ar" ? "ar" : "en-US"); }
+
+function render() {
+  if (!session) return;
+  const L = $("#list");
+  if (current === "posts") {
+    L.innerHTML = db.posts.length ? `<div class="glass card">${db.posts.slice().reverse().map(p => `
+      <div class="item"><div class="row"><h2>${esc(p.title)}</h2>${delBtn("posts", p.id)}</div>
+      <p style="white-space:pre-wrap">${esc(p.body)}</p>
+      <p class="meta">${esc(p.by)} · ${fmtDate(p.t)}</p></div>`).join("")}</div>`
+      : `<div class="glass card"><p>${t("emptyPosts")}</p></div>`;
+  } else if (current === "polls") {
+    L.innerHTML = db.polls.length ? db.polls.slice().reverse().map(pl => {
+      const total = Object.keys(pl.votes).length;
+      const mine = pl.votes[session.u];
+      const counts = pl.opts.map((_, j) => Object.values(pl.votes).filter(v => v === j).length);
+      return `<div class="glass card"><div class="row"><h2>${esc(pl.q)}</h2>${delBtn("polls", pl.id)}</div>
+        ${pl.opts.map((o, i) => {
+          const pct = total ? Math.round(counts[i] / total * 100) : 0;
+          return `<button class="opt ${mine === i ? "mine" : ""}" ${mine !== undefined ? "disabled" : ""} onclick="vote('${pl.id}',${i})">
+            <div class="bar" style="--w:${pct}%"></div><span>${esc(o)}</span><span>${counts[i]} · ${pct}%</span></button>`;
+        }).join("")}
+        <p class="meta">${total} ${t("votes")} · ${mine !== undefined ? t("voted") : t("voteOnce")}</p></div>`;
+    }).join("") : `<div class="glass card"><p>${t("emptyPolls")}</p></div>`;
+  } else if (current === "users" && session.role === "admin") {
+    L.innerHTML = `<div class="glass card">${Object.entries(db.users).map(([e, u]) => `
+      <div class="item"><div class="row"><div><strong>${esc(u.name)}</strong>
+      <p class="meta">${esc(e)} · ${u.role === "admin" ? t("roleRep") : t("roleStudent")}</p></div>
+      <div class="row">${e === session.u ? "" : `<button class="sm" onclick="toggleRole('${esc(e)}')">${u.role === "admin" ? t("makeStudent") : t("makeRep")}</button><button class="sm danger" onclick="deleteUser('${esc(e)}')">${t("del")}</button>`}</div></div></div>`).join("")}</div>`;
+  } else {
+    L.innerHTML = db.files.length ? `<div class="glass card">${db.files.slice().reverse().map(f => `
+      <div class="item"><div class="row"><div><strong>${esc(f.name)}</strong>
+      <p class="meta">${esc(f.by)} · ${(f.size / 1024).toFixed(0)} KB</p></div>
+      <div class="row"><a href="${f.data}" download="${esc(f.name)}">${t("download")}</a>${delBtn("files", f.id)}</div></div></div>`).join("")}</div>`
+      : `<div class="glass card"><p>${t("emptyFiles")}</p></div>`;
+  }
+}
+
+function addPost() {
+  const ti = $("#pT").value.trim(), b = $("#pB").value.trim();
+  if (!ti || !b) return alert(t("errFillPost"));
+  db.posts.push({ id: Date.now(), title: ti, body: b, by: session.name, t: Date.now() });
+  if (save()) { $("#pT").value = ""; $("#pB").value = ""; view("posts"); }
+}
+function addPoll() {
+  const q = $("#qT").value.trim();
+  const opts = $("#qO").value.split(/[،,]/).map(s => s.trim()).filter(Boolean);
+  if (!q || opts.length < 2) return alert(t("errPoll"));
+  db.polls.push({ id: Date.now(), q, opts: [...new Set(opts)].slice(0, 10), votes: {}, by: session.name, t: Date.now() });
+  if (save()) { $("#qT").value = ""; $("#qO").value = ""; view("polls"); }
+}
+function vote(id, i) {
+  const pl = db.polls.find(p => String(p.id) === String(id));
+  if (!pl || pl.votes[session.u] !== undefined) return;
+  pl.votes[session.u] = i;
+  if (save()) render();
+}
+function addFile() {
+  const f = $("#fI").files[0];
+  if (!f) return alert(t("errNoFile"));
+  if (!FILE_TYPES.includes(f.type)) return alert(t("errType"));
+  if (f.size > MAX_FILE) return alert(t("errSize"));
+  const r = new FileReader();
+  r.onload = () => {
+    db.files.push({ id: Date.now(), name: f.name, size: f.size, data: r.result, by: session.name, t: Date.now() });
+    if (save()) { $("#fI").value = ""; view("files"); }
+  };
+  r.readAsDataURL(f);
+}
+
+/* البداية */
+applyLang();
+if (session && Date.now() - session.t <= IDLE_MS) showApp();
+else { session = null; sessionStorage.removeItem("gb_session"); }
+</script>
+</body>
+</html>
