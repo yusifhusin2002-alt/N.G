@@ -107,7 +107,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
     </div>
 
     <form id="fLogin" onsubmit="event.preventDefault();login()">
-      <input id="le" type="email" data-ph="email" autocomplete="email" maxlength="120">
+      <input id="le" type="tel" data-ph="phone" autocomplete="tel" maxlength="120">
       <input id="lp" type="password" data-ph="pass" autocomplete="current-password" maxlength="128">
       <button class="pri block" type="submit" data-i18n="signIn"></button>
       <button type="button" class="sm block" onclick="startReset()" data-i18n="forgot"></button>
@@ -115,7 +115,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
 
     <form id="fReg" class="hidden" onsubmit="event.preventDefault();register()">
       <input id="rn" data-ph="name" autocomplete="name" maxlength="40">
-      <input id="re" type="email" data-ph="email" autocomplete="email" maxlength="120">
+      <input id="re" type="tel" data-ph="phone" autocomplete="tel" maxlength="120">
       <input id="rp" type="password" data-ph="passNew" autocomplete="new-password" maxlength="128">
       <select id="rr" onchange="$('#rk').classList.toggle('hidden', this.value !== 'rep')">
         <option value="student" data-i18n="roleStudent"></option>
@@ -126,7 +126,7 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
     </form>
 
     <form id="fReset" class="hidden" onsubmit="event.preventDefault();resetSend()">
-      <input id="xe" type="email" data-ph="email" autocomplete="email" maxlength="120">
+      <input id="xe" type="tel" data-ph="phone" autocomplete="tel" maxlength="120">
       <button class="pri block" type="submit" data-i18n="sendReset"></button>
       <button type="button" class="sm" onclick="switchTab('login')" data-i18n="back"></button>
     </form>
@@ -206,7 +206,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 const I18N = {
   ar: {
     appTitle: "لوحة الإعلانات", login: "تسجيل الدخول", register: "حساب جديد", signIn: "دخول", create: "إنشاء الحساب",
-    name: "الاسم الكامل", email: "البريد الإلكتروني", pass: "كلمة المرور", passNew: "كلمة المرور (8 أحرف، حرف ورقم)",
+    name: "الاسم الكامل", phone: "رقم الهاتف", pass: "كلمة المرور", passNew: "كلمة المرور (8 أحرف، حرف ورقم)",
     firstAdmin: "أول حساب يُنشأ يصبح مديراً تلقائياً. كل بريد إلكتروني يُستخدم لحساب واحد فقط.",
     codePh: "000000", verify: "تحقق", resend: "إعادة إرسال الرمز", back: "رجوع",
     codeRegInfo: e => `أرسلنا رمز تحقق من 6 أرقام إلى ${e}. أدخله لإكمال إنشاء الحساب.`,
@@ -222,7 +222,7 @@ const I18N = {
     votes: "صوت", voted: "صوتك مسجّل ولا يمكن تغييره", voteOnce: "صوّت مرة واحدة فقط",
     errFillPost: "اكتب العنوان والنص", errPoll: "اكتب السؤال وخيارين على الأقل", errNoFile: "اختر ملفاً",
     errType: "نوع الملف غير مسموح", errSize: "الحد الأقصى 1 ميغابايت",
-    errName: "الاسم بين حرفين و40 حرفاً", errEmail: "أدخل بريداً إلكترونياً صحيحاً",
+    errName: "الاسم بين حرفين و40 حرفاً", errEmail: "أدخل رقم هاتف صحيح مثل 07xxxxxxxxx",
     errPass: "كلمة المرور 8 أحرف على الأقل وفيها حرف ورقم", errTaken: "هذا البريد مسجّل بالفعل، سجّل الدخول بدلاً من ذلك",
     okReg: "تم إنشاء الحساب، سجّل دخولك الآن", errBad: "البريد أو كلمة المرور غير صحيحة",
     errLocked: m => `الحساب مقفل مؤقتاً، حاول بعد ${m} دقيقة`, expired: "انتهت الجلسة بسبب عدم النشاط",
@@ -233,7 +233,7 @@ const I18N = {
   },
   en: {
     appTitle: "Announcements Board", login: "Sign in", register: "New account", signIn: "Sign in", create: "Create account",
-    name: "Full name", email: "Email", pass: "Password", passNew: "Password (8+ chars, letter and number)",
+    name: "Full name", phone: "Phone number", pass: "Password", passNew: "Password (8+ chars, letter and number)",
     firstAdmin: "The first account becomes admin automatically. Each email can be used for one account only.",
     codePh: "000000", verify: "Verify", resend: "Resend code", back: "Back",
     codeRegInfo: e => `We sent a 6-digit code to ${e}. Enter it to finish creating your account.`,
@@ -249,7 +249,7 @@ const I18N = {
     votes: "votes", voted: "Your vote is recorded and cannot be changed", voteOnce: "One vote per person",
     errFillPost: "Enter a title and text", errPoll: "Enter a question and at least two options", errNoFile: "Choose a file",
     errType: "This file type is not allowed", errSize: "Maximum size is 1 MB",
-    errName: "Name must be 2 to 40 characters", errEmail: "Enter a valid email address",
+    errName: "Name must be 2 to 40 characters", errEmail: "Enter a valid phone number, e.g. 07xxxxxxxxx",
     errPass: "Password: at least 8 characters including a letter and a number", errTaken: "This email already has an account. Sign in instead",
     okReg: "Account created. Please sign in.", errBad: "Incorrect email or password",
     errLocked: m => `Account temporarily locked. Try again in ${m} minutes`, expired: "Session ended due to inactivity",
@@ -284,8 +284,8 @@ async function hashWith(s, salt) {
   const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt: enc.encode(salt), iterations: 210000, hash: "SHA-256" }, key, 256);
   return hex(bits);
 }
-const normEmail = s => s.trim().toLowerCase();
-const emailOk = e => e.length <= 120 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
+const normEmail = s => { let d = String(s).replace(/\D/g, ""); if (d.startsWith("00")) d = d.slice(2); else if (d.startsWith("0")) d = "964" + d.slice(1); return d; };
+const emailOk = p => /^\d{10,15}$/.test(p);
 const newCode = () => String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0");
 
 /* إرسال البريد: في هذا الوضع التجريبي تُعرض الرسالة داخل الصفحة.
